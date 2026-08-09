@@ -3,13 +3,27 @@ import os
 import streamlit as st
 from dotenv import load_dotenv
 from pandasai import SmartDataframe
-from langchain_groq.chat_models import ChatGroq
 from pandasai.responses.response_parser import ResponseParser
 
-load_dotenv(".env.local")
+from opencode_llm import OpenCodeZenLLM
 
-# Initialize the language model
-llm = ChatGroq(model_name="llama-3.3-70b-versatile", api_key=os.environ["GROQ_API_KEY"])
+load_dotenv()  # .env
+load_dotenv(".env.local")  # legacy local overrides, if present
+
+
+def get_api_key() -> str | None:
+    """Prefer the environment/.env; fall back to Streamlit secrets when deployed."""
+    key = os.environ.get("OPENCODE_API_KEY")
+    if key:
+        return key
+    try:
+        return st.secrets["OPENCODE_API_KEY"]
+    except Exception:
+        return None
+
+
+# Initialize the language model (OpenCode Zen `big-pickle`, OpenAI-compatible endpoint)
+llm = OpenCodeZenLLM(api_key=get_api_key())
 
 def load_data(uploaded_file) -> pd.DataFrame:
     if uploaded_file is None:
