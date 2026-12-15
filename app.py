@@ -1,18 +1,37 @@
 import pandas as pd
 import os
 import streamlit as st
+from dotenv import load_dotenv
 from pandasai import SmartDataframe
-from langchain_groq.chat_models import ChatGroq
 from pandasai.responses.response_parser import ResponseParser
 
-# Initialize the language model
-llm = ChatGroq(model_name="deepseek-r1-distill-llama-70b", api_key=os.environ["GROQ_API_KEY"])
+from opencode_llm import OpenCodeZenLLM
+
+load_dotenv()  # .env
+load_dotenv(".env.local")  # legacy local overrides, if present
+
+
+def get_api_key() -> str | None:
+    """Prefer the environment/.env; fall back to Streamlit secrets when deployed."""
+    key = os.environ.get("OPENCODE_API_KEY")
+    if key:
+        return key
+    try:
+        return st.secrets["OPENCODE_API_KEY"]
+    except Exception:
+        return None
+
+
+# Initialize the language model (OpenCode Zen `big-pickle`, OpenAI-compatible endpoint)
+llm = OpenCodeZenLLM(api_key=get_api_key())
 
 def load_data(uploaded_file) -> pd.DataFrame:
-    if uploaded_file is not None:
-        data = pd.read_csv(uploaded_file)
-        return data
-    return None
+    if uploaded_file is None:
+        return None
+    name = uploaded_file.name.lower()
+    if name.endswith((".xlsx", ".xls")):
+        return pd.read_excel(uploaded_file)
+    return pd.read_csv(uploaded_file)
 
 class StreamlitResponse(ResponseParser):
     def format_dataframe(self, result):
@@ -25,10 +44,9 @@ class StreamlitResponse(ResponseParser):
         st.write(result["value"])
 
 # Streamlit app title
-st.write("# Chat with CSV Data 🦙")
+st.write("# Chat with CSV / Excel Data 🦙")
 
-# File uploader for CSV
-uploaded_file = st.file_uploader("Upload a CSV file", type="csv")
+uploaded_file = st.file_uploader("Upload a CSV or Excel file", type=["csv", "xlsx", "xls"])
 
 if uploaded_file is not None:
     df = load_data(uploaded_file)

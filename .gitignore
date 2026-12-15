@@ -1,0 +1,12 @@
+venv/
+.env
+.env.local
+.env.*
+!.env.example
+__pycache__/
+*.pyc
+.streamlit/secrets.toml
+cache/
+exports/
+*.log
+*.csv

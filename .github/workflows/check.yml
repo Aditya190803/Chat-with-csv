@@ -1,0 +1,34 @@
+name: Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+          pip install --no-deps pandasai==2.3.2
+      - name: Compile
+        run: python -m compileall -q .
+      - name: Run both apps once
+        env:
+          OPENCODE_API_KEY: dummy
+        run: |
+          python - <<'PY'
+          import os
+          from streamlit.testing.v1 import AppTest
+          for f in ("app.py", "main.py"):
+              at = AppTest.from_file(os.path.abspath(f), default_timeout=180)
+              at.secrets["OPENCODE_API_KEY"] = "dummy"
+              at.run()
+              assert not at.exception, (f, [e.message for e in at.exception])
+          PY

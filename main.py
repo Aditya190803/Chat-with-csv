@@ -1,8 +1,15 @@
-from langchain_google_genai import GoogleGenerativeAI
+import os
+
 import streamlit as st
 import pandas as pd
+from dotenv import load_dotenv
 from pandasai import SmartDataframe
 from pandasai.responses.response_parser import ResponseParser
+
+from opencode_llm import OpenCodeZenLLM
+
+load_dotenv()  # .env
+load_dotenv(".env.local")  # legacy local overrides, if present
 
 # Custom response parser to display outputs in Streamlit
 class StreamlitResponse(ResponseParser):
@@ -18,9 +25,21 @@ class StreamlitResponse(ResponseParser):
     def format_other(self, result):
         st.write(result["value"])
 
-# Initialize the model
+def get_api_key() -> str | None:
+    """Prefer the environment/.env; fall back to Streamlit secrets when deployed."""
+    key = os.environ.get("OPENCODE_API_KEY")
+    if key:
+        return key
+    try:
+        return st.secrets["OPENCODE_API_KEY"]
+    except Exception:
+        return None
+
+
+# Initialize the model (OpenCode Zen `big-pickle`, OpenAI-compatible endpoint)
+model = None
 try:
-    model = GoogleGenerativeAI(api_key=st.secrets["GOOGLE_API_KEY"], model="gemini-2.0-flash")
+    model = OpenCodeZenLLM(api_key=get_api_key())
     st.success("Model loaded successfully.")
 except Exception as e:
     st.error(f"Failed to load model: {e}")
@@ -29,7 +48,7 @@ st.title("Data Analysis with PandaAI")
 
 uploaded_file = st.file_uploader("Upload a CSV file", type=["csv"])
 
-if uploaded_file is not None:
+if uploaded_file is not None and model is not None:
     data = pd.read_csv(uploaded_file)
     st.write("### Preview of Data", data.head(3))
 
