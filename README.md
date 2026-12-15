@@ -1,5 +1,8 @@
 ## Chat with CSV / Excel Data
 
+> [!NOTE]
+> **This project is archived.** It got a final update in December 2026 and is no longer maintained. The code stays here, read-only, for reference.
+
 # Overview
 This Streamlit web application allows users to upload a CSV or Excel file and interact with its data using natural language queries. The application uses **OpenCode Zen** (model `big-pickle`) for natural language processing and Pandas / PandasAI for data manipulation.
 
@@ -31,7 +34,9 @@ git clone https://github.com/Aditya190803/Chat-with-csv.git
 Install the required dependencies using
 ```bash
 pip install -r requirements.txt
+pip install --no-deps pandasai==2.3.2
 ```
+`pandasai` is installed on its own because it pins an old pandas release.
 Obtain an API key from OpenCode Zen and put it in a local `.env` file (copy `.env.example`):
 ```bash
 cp .env.example .env

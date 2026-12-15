@@ -3,15 +3,18 @@ pandas>=2.2,<3
 matplotlib
 seaborn
 streamlit
-# pandasai 2.3.2 pins pandas==1.5.3 (no py3.12 wheels) — install with --no-deps
-astor>=0.8.1
-duckdb>=1.0.0
+# pandasai 2.3.2 pins pandas==1.5.3 (no py3.12 wheels), so install it separately:
+#   pip install --no-deps pandasai==2.3.2
+# The lines below are its runtime dependencies.
+astor>=0.8.1,<0.9
+duckdb>=1.0.0,<2
 faker>=19.12.0,<20
 jinja2>=3.1.3
 openai<2
 pillow>=10.1.0,<11
 pydantic
 python-dotenv
+pyyaml
 requests
 sqlalchemy
 sqlglot[rs]>=25.0.3,<26
